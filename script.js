@@ -131,6 +131,7 @@ function takeTicket(service) {
 
   // Добавляем талон в конец очереди
   state.queue.push(ticket);
+  state.actions.push({ type: 'take', ticket: ticket });
 
   // Показываем сообщение в консоли
   console.log(`Взяли ${ticket.code}, в очереди: ${state.queue.length}`);
@@ -155,6 +156,7 @@ function callNext() {
   // Показываем вызванный талон на табло
   state.now = ticket;
   state.served.push(ticket);
+  state.actions.push({ type: 'call', ticket: ticket });
 
   // Выводим сообщение в консоль
   console.log(`Вызван ${ticket.code}, в очереди: ${state.queue.length}`);
@@ -180,6 +182,33 @@ function repeatCall() {
 }
 
 ACTIONS.repeat = repeatCall;
+
+// ===== Стек: отменить последнее действие =====
+function undo() {
+  const action = state.actions.pop();
+
+  if (action === undefined) {
+    showToast('Нечего отменять');
+    return;
+  }
+
+  if (action.type === 'take') {
+    state.queue.pop();
+  } else {
+    state.served.pop();
+    state.queue.unshift(action.ticket);
+
+    const top = state.served.length - 1;
+    state.now = top >= 0 ? state.served[top] : null;
+  }
+
+  const what = action.type === 'take' ? 'талон' : 'вызов';
+
+  console.log(`Отменили ${what} ${action.ticket.code}`);
+  render();
+}
+
+ACTIONS.undo = undo;
 
 // ===== Запуск =====
 render();
