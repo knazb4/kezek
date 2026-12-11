@@ -154,6 +154,7 @@ function callNext() {
 
   // Показываем вызванный талон на табло
   state.now = ticket;
+  state.served.push(ticket);
 
   // Выводим сообщение в консоль
   console.log(`Вызван ${ticket.code}, в очереди: ${state.queue.length}`);
@@ -163,6 +164,22 @@ function callNext() {
 }
 
 ACTIONS.next = callNext;
+
+// ===== Стек: повторить вызов =====
+function repeatCall() {
+  if (state.served.length === 0) {
+    showToast('Еще никого не вызывали');
+    return;
+  }
+
+  // Берем последний вызванный талон, не удаляя его
+  const last = state.served[state.served.length - 1];
+
+  showToast(`Повторно: ${last.code}`);
+  console.log(`Повторный вызов ${last.code}`);
+}
+
+ACTIONS.repeat = repeatCall;
 
 // ===== Запуск =====
 render();
