@@ -144,24 +144,28 @@ ACTIONS.take = takeTicket;
 
 // ===== Очередь: вызвать следующего =====
 function callNext() {
-  // Проверяем, есть ли талоны
-  if (state.queue.length === 0) {
+  const from = state.priority.length > 0 ? 'priority' : 'queue';
+  const list = state[from];
+
+  if (list.length === 0) {
     showToast('Очередь пуста');
     return;
   }
 
-  // Забираем первый талон из очереди
-  const ticket = state.queue.shift();
+  const ticket = list.shift();
 
-  // Показываем вызванный талон на табло
   state.now = ticket;
   state.served.push(ticket);
-  state.actions.push({ type: 'call', ticket: ticket });
 
-  // Выводим сообщение в консоль
-  console.log(`Вызван ${ticket.code}, в очереди: ${state.queue.length}`);
+  state.actions.push({
+    type: 'call',
+    ticket: ticket,
+    from: from
+  });
 
-  // Обновляем страницу
+  const waiting = state.queue.length + state.priority.length;
+
+  console.log(`Вызван ${ticket.code}, в очереди: ${waiting}`);
   render();
 }
 
@@ -192,11 +196,15 @@ function undo() {
     return;
   }
 
+  const list = action.from === 'priority'
+    ? state.priority
+    : state.queue;
+
   if (action.type === 'take') {
-    state.queue.pop();
+    list.pop();
   } else {
     state.served.pop();
-    state.queue.unshift(action.ticket);
+    list.unshift(action.ticket);
 
     const top = state.served.length - 1;
     state.now = top >= 0 ? state.served[top] : null;
@@ -291,7 +299,7 @@ function toggleAuto(service, btn) {
   showToast('Автовызов: каждые 2 секунды');
 
   autoTimer = setInterval(() => {
-    if (state.queue.length === 0) {
+   if (state.queue.length + state.priority.length === 0) {
       stopAuto(btn, 'Очередь пуста — автовызов выключен');
       return;
     }
@@ -301,6 +309,24 @@ function toggleAuto(service, btn) {
 }
 
 ACTIONS.auto = toggleAuto;
+
+// ===== Общая практика: льготная очередь =====
+function takePriority() {
+  const ticket = makeTicket('priority');
+
+  state.priority.push(ticket);
+
+  state.actions.push({
+    type: 'take',
+    ticket: ticket,
+    from: 'priority'
+  });
+
+  console.log(`Льготный ${ticket.code}, льготных: ${state.priority.length}`);
+  render();
+}
+
+ACTIONS.priority = takePriority;
 
 // ===== Запуск =====
 render();
