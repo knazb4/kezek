@@ -125,5 +125,21 @@ document.querySelector('#app').addEventListener('click', (event) => {
   handler(btn.dataset.service, btn);
 });
 
+// ===== Очередь: взять талон =====
+function takeTicket(service) {
+  const ticket = makeTicket(service);
+
+  // Добавляем талон в конец очереди
+  state.queue.push(ticket);
+
+  // Показываем сообщение в консоли
+  console.log(`Взяли ${ticket.code}, в очереди: ${state.queue.length}`);
+
+  // Обновляем страницу
+  render();
+}
+
+ACTIONS.take = takeTicket;
+
 // ===== Запуск =====
 render();
