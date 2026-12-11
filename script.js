@@ -210,5 +210,65 @@ function undo() {
 
 ACTIONS.undo = undo;
 
+// ===== Цена shift: 1000 талонов =====
+
+function makeCodes(count) {
+  const codes = [];
+
+  for (let i = 1; i <= count; i++) {
+    codes.push(`Т-${i}`);
+  }
+
+  return codes;
+}
+
+// Способ 1: через shift
+function serveByShift(codes) {
+  const queue = [...codes];
+  let steps = 0;
+
+  while (queue.length > 0) {
+    steps = steps + queue.length;
+    queue.shift();
+  }
+
+  return steps;
+}
+
+// Способ 2: через указатель head
+function serveByHead(codes) {
+  let head = 0;
+  let steps = 0;
+
+  while (head < codes.length) {
+    head = head + 1;
+    steps = steps + 1;
+  }
+
+  return steps;
+}
+
+// Сравнение двух способов
+function runBench() {
+  const codes = makeCodes(1000);
+
+  const shiftSteps = serveByShift(codes);
+  const headSteps = serveByHead(codes);
+
+  logBody.innerHTML = '';
+
+  logBody.append(
+    makeRow(['Способ', 'Количество шагов']),
+    makeRow(['shift', shiftSteps]),
+    makeRow(['head', headSteps])
+  );
+
+  console.log(
+    `1000 талонов: shift — ${shiftSteps} шагов, head — ${headSteps}`
+  );
+}
+
+ACTIONS.bench = runBench;
+
 // ===== Запуск =====
 render();
