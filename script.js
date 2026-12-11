@@ -270,5 +270,37 @@ function runBench() {
 
 ACTIONS.bench = runBench;
 
+// ===== Автовызов: таймер ставит вызовы в очередь задач =====
+
+let autoTimer = 0;
+
+function stopAuto(btn, text) {
+  clearInterval(autoTimer);
+  autoTimer = 0;
+  btn.classList.remove('is-on');
+  showToast(text);
+}
+
+function toggleAuto(service, btn) {
+  if (autoTimer !== 0) {
+    stopAuto(btn, 'Автовызов выключен');
+    return;
+  }
+
+  btn.classList.add('is-on');
+  showToast('Автовызов: каждые 2 секунды');
+
+  autoTimer = setInterval(() => {
+    if (state.queue.length === 0) {
+      stopAuto(btn, 'Очередь пуста — автовызов выключен');
+      return;
+    }
+
+    callNext();
+  }, 2000);
+}
+
+ACTIONS.auto = toggleAuto;
+
 // ===== Запуск =====
 render();
