@@ -141,5 +141,28 @@ function takeTicket(service) {
 
 ACTIONS.take = takeTicket;
 
+// ===== Очередь: вызвать следующего =====
+function callNext() {
+  // Проверяем, есть ли талоны
+  if (state.queue.length === 0) {
+    showToast('Очередь пуста');
+    return;
+  }
+
+  // Забираем первый талон из очереди
+  const ticket = state.queue.shift();
+
+  // Показываем вызванный талон на табло
+  state.now = ticket;
+
+  // Выводим сообщение в консоль
+  console.log(`Вызван ${ticket.code}, в очереди: ${state.queue.length}`);
+
+  // Обновляем страницу
+  render();
+}
+
+ACTIONS.next = callNext;
+
 // ===== Запуск =====
 render();
