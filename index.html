@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кезек — электронная очередь</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- 1. Шапка -->
+  <header class="header">
+    <img class="logo" src="images/logo.svg" alt="" width="48" height="48">
+    <div class="brand-box">
+      <h1 class="brand">Кезек</h1>
+      <p class="tagline">Электронная очередь ЦОНа: талон, вызов, окно</p>
+    </div>
+    <p class="stats" id="stats">В очереди: 0</p>
+  </header>
+
+  <main class="layout" id="app">
+    <!-- 2. Пульт: талоны и вызов -->
+    <section class="panel" aria-labelledby="take-title">
+      <h2 class="panel-title" id="take-title">Взять талон</h2>
+      <div class="services">
+        <button class="btn" data-action="take" data-service="docs">
+          Документы</button>
+        <button class="btn" data-action="take" data-service="reg">
+          Регистрация</button>
+        <button class="btn" data-action="take" data-service="help">
+          Справки</button>
+        <button class="btn btn-accent" data-action="priority">
+          Льготный талон</button>
+      </div>
+
+      <h2 class="panel-title">Оператор</h2>
+      <div class="toolbar">
+        <button class="btn-light" data-action="next">
+          Вызвать следующего</button>
+        <button class="btn-light" data-action="repeat">
+          Повторить вызов</button>
+        <button class="btn-light" data-action="undo">Отменить</button>
+        <button class="btn-light" data-action="redo">Вернуть</button>
+        <button class="btn-light" data-action="auto">Автовызов</button>
+      </div>
+    </section>
+
+    <!-- 3. Табло: сейчас, очередь, вызванные -->
+    <section class="board" aria-labelledby="board-title">
+      <h2 class="section-title" id="board-title">Табло</h2>
+      <div class="screen">
+        <p class="screen-label">Сейчас вызван</p>
+        <p class="screen-now" id="now">—</p>
+        <p class="screen-next" id="next">Следующий: никого</p>
+      </div>
+
+      <div class="columns">
+        <div>
+          <h3 class="sub-title">Очередь · первый слева</h3>
+          <ol class="tickets" id="queue"></ol>
+        </div>
+        <div>
+          <h3 class="sub-title">Последние вызванные · сверху</h3>
+          <ul class="stack" id="served"></ul>
+        </div>
+      </div>
+
+      <h2 class="section-title">Замеры</h2>
+      <div class="toolbar">
+        <button class="btn-light" data-action="bench">1000 талонов</button>
+      </div>
+      <div class="table-box">
+        <table class="log">
+          <thead>
+            <tr><th>Способ</th><th>Талонов</th><th>Шагов</th></tr>
+          </thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. Подвал -->
+  <footer class="footer">
+    <p class="copy">Кезек · учебный проект · стек и очередь</p>
+  </footer>
+
+  <!-- 5. Сообщение -->
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>

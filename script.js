@@ -1,0 +1,129 @@
+console.log('script.js подключен');
+
+// ===== Данные: услуги ЦОНа — готовы =====
+// буква — первая буква номера талона: Д-001, Р-001, С-001
+const SERVICES = {
+  docs: { letter: 'Д', name: 'Документы' },
+  reg: { letter: 'Р', name: 'Регистрация' },
+  help: { letter: 'С', name: 'Справки' },
+  priority: { letter: 'Л', name: 'Льготный' },
+};
+
+// ===== Талоны: номер по порядку у каждой услуги — готово =====
+const counters = { docs: 0, reg: 0, help: 0, priority: 0 };
+
+function makeTicket(service) {
+  counters[service] = counters[service] + 1;
+  const num = String(counters[service]).padStart(3, '0');
+  return { code: `${SERVICES[service].letter}-${num}`, service: service };
+}
+
+// ===== Состояние =====
+const state = {
+  queue: [], // очередь: ждут вызова, первый — в начале массива
+  priority: [], // льготная очередь — понадобится в общей практике
+  served: [], // стек: вызванные, последний — в конце массива
+  actions: [], // стек: что сделали — для «Отменить»
+  now: null, // кто вызван сейчас
+};
+
+// ===== Элементы =====
+const statsEl = document.querySelector('#stats');
+const nowEl = document.querySelector('#now');
+const nextEl = document.querySelector('#next');
+const queueEl = document.querySelector('#queue');
+const servedEl = document.querySelector('#served');
+const logBody = document.querySelector('#log');
+const toast = document.querySelector('#toast');
+
+// ===== Действия кнопок: заполним по шагам =====
+const ACTION_NAMES = {
+  take: 'Взять талон',
+  priority: 'Льготный талон',
+  next: 'Вызвать следующего',
+  repeat: 'Повторить вызов',
+  undo: 'Отменить',
+  redo: 'Вернуть',
+  auto: 'Автовызов',
+  bench: '1000 талонов',
+};
+const ACTIONS = {};
+
+// ===== Вывод: табло, списки, строка замера, сообщение — готово =====
+function makeItem(ticket) {
+  const li = document.createElement('li');
+  li.className = 'ticket';
+  if (ticket.service === 'priority') {
+    li.classList.add('is-priority');
+  }
+  li.textContent = ticket.code;
+  const small = document.createElement('small');
+  small.textContent = SERVICES[ticket.service].name;
+  li.append(small);
+  return li;
+}
+
+function fillList(listEl, tickets, emptyText) {
+  listEl.innerHTML = '';
+  if (tickets.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = emptyText;
+    listEl.append(li);
+    return;
+  }
+  tickets.forEach((ticket) => listEl.append(makeItem(ticket)));
+}
+
+function render() {
+  const waiting = [...state.priority, ...state.queue];
+  statsEl.textContent = `В очереди: ${waiting.length}`;
+  nowEl.textContent = state.now === null ? '—' : state.now.code;
+  const first = waiting[0];
+  nextEl.textContent = first === undefined
+    ? 'Следующий: никого'
+    : `Следующий: ${first.code}`;
+  fillList(queueEl, waiting, 'пусто');
+  const lastFive = [...state.served].reverse().slice(0, 5);
+  fillList(servedEl, lastFive, 'еще никого');
+}
+
+function makeRow(cells) {
+  const tr = document.createElement('tr');
+  cells.forEach((text) => {
+    const td = document.createElement('td');
+    td.textContent = text;
+    tr.append(td);
+  });
+  return tr;
+}
+
+let toastTimer = 0;
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('is-visible');
+  console.log('Сообщение:', text);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 2500);
+}
+
+// ===== Кнопки: действие — в data-action, услуга — в data-service =====
+document.querySelector('#app').addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-action]');
+  if (btn === null) {
+    return;
+  }
+  const action = btn.dataset.action;
+  const handler = ACTIONS[action];
+  if (handler === undefined) {
+    showToast(`«${ACTION_NAMES[action]}» пока не написано`);
+    return;
+  }
+  handler(btn.dataset.service, btn);
+});
+
+// ===== Запуск =====
+render();
