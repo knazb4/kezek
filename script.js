@@ -49,6 +49,14 @@ const ACTION_NAMES = {
 };
 const ACTIONS = {};
 
+// ===== Бонус: «Вернуть» — второй стек =====
+state.redo = [];
+
+// Новое действие записываем в стек действий
+function remember(action) {
+  state.actions.push(action);
+  state.redo = [];
+}
 // ===== Вывод: табло, списки, строка замера, сообщение — готово =====
 function makeItem(ticket) {
   const li = document.createElement('li');
@@ -131,7 +139,7 @@ function takeTicket(service) {
 
   // Добавляем талон в конец очереди
   state.queue.push(ticket);
-  state.actions.push({ type: 'take', ticket: ticket });
+  remember({ type: 'take', ticket: ticket });
 
   // Показываем сообщение в консоли
   console.log(`Взяли ${ticket.code}, в очереди: ${state.queue.length}`);
@@ -157,11 +165,11 @@ function callNext() {
   state.now = ticket;
   state.served.push(ticket);
 
-  state.actions.push({
-    type: 'call',
-    ticket: ticket,
-    from: from
-  });
+  remember({
+  type: 'call',
+  ticket: ticket,
+  from: from
+});
 
   const waiting = state.queue.length + state.priority.length;
 
@@ -316,11 +324,11 @@ function takePriority() {
 
   state.priority.push(ticket);
 
-  state.actions.push({
-    type: 'take',
-    ticket: ticket,
-    from: 'priority'
-  });
+  remember({
+  type: 'take',
+  ticket: ticket,
+  from: 'priority'
+});
 
   console.log(`Льготный ${ticket.code}, льготных: ${state.priority.length}`);
   render();
@@ -328,5 +336,38 @@ function takePriority() {
 
 ACTIONS.priority = takePriority;
 
+// ===== Бонус: «Вернуть» — второй стек =====
+function redo() {
+  const action = state.redo.pop();
+
+  if (action === undefined) {
+    showToast('Нечего возвращать');
+    return;
+  }
+
+  const list = action.from === 'priority'
+    ? state.priority
+    : state.queue;
+
+  if (action.type === 'take') {
+    list.push(action.ticket);
+  } else {
+    list.shift();
+    state.served.push(action.ticket);
+    state.now = action.ticket;
+  }
+
+  state.actions.push(action);
+
+  const what = action.type === 'take' ? 'талон' : 'вызов';
+
+  console.log(`Вернули ${what} ${action.ticket.code}`);
+
+  render();
+}
+
+ACTIONS.redo = redo;
+
 // ===== Запуск =====
+state.redo.push(action);
 render();
